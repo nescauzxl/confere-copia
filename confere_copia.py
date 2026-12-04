@@ -50,12 +50,15 @@ def assinatura(info):
 
 def resumo_sha256(caminho, esperado):
     digest = hashlib.sha256()
+    if assinatura(caminho.lstat()) != assinatura(esperado):
+        raise ValueError("arquivo alterado antes da leitura")
     with caminho.open("rb") as arquivo:
-        if assinatura(os.fstat(arquivo.fileno())) != assinatura(esperado):
+        aberto = os.fstat(arquivo.fileno())
+        if aberto.st_size != esperado.st_size:
             raise ValueError("arquivo alterado antes da leitura")
         for bloco in iter(lambda: arquivo.read(1024 * 1024), b""):
             digest.update(bloco)
-        if assinatura(os.fstat(arquivo.fileno())) != assinatura(esperado):
+        if assinatura(os.fstat(arquivo.fileno())) != assinatura(aberto):
             raise ValueError("arquivo alterado durante a leitura")
     if assinatura(caminho.lstat()) != assinatura(esperado):
         raise ValueError("arquivo substituído durante a leitura")
