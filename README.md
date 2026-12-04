@@ -1,5 +1,7 @@
 # ConfereCópia
 
+Português · [English](README.en.md)
+
 Copiou suas fotos para um HD externo e quer saber se chegaram inteiras? O ConfereCópia compara duas pastas, percorre as subpastas e mostra o caminho de cada diferença. Arquivos de mesmo tamanho passam por uma comparação de conteúdo com SHA-256.
 
 Funciona no terminal com Python 3.9 ou superior. Usa apenas a biblioteca padrão, trabalha offline e abre os arquivos somente para leitura.
@@ -20,6 +22,8 @@ py -3 confere_copia.py "C:\Fotos de família" "E:\Backup\Fotos de família"
 python3 confere_copia.py "$HOME/Fotos" "/Volumes/Backup/Fotos"
 ```
 
+As mensagens aparecem em português por padrão. Para conferir a cópia em inglês, acrescente `--lang en` ao comando. Para ver a ajuda em inglês, use `python confere_copia.py --lang en --help`.
+
 Exemplo de resultado quando uma foto falta e outra tem conteúdo alterado, apesar de manter o tamanho original:
 
 ```text
@@ -32,7 +36,7 @@ Um arquivo **ausente** existe só na origem. Um arquivo **extra** existe só na 
 
 ## Usar em scripts
 
-Acrescente `--json` para obter os campos `codigo`, `arquivos_identicos` e `ocorrencias`. Cada ocorrência contém `estado`, `caminho` e `detalhe`.
+Acrescente `--json` para obter os campos `codigo`, `arquivos_identicos` e `ocorrencias`. Cada ocorrência contém `estado`, `caminho` e `detalhe`. O relatório JSON usa os mesmos campos e valores em ambos os idiomas para que os scripts existentes continuem funcionando.
 
 | Código de saída | O que aconteceu |
 | --- | --- |

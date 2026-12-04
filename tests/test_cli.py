@@ -32,6 +32,34 @@ class TesteDaConferencia(unittest.TestCase):
     def test_pastas_vazias(self):
         self.assertEqual(self.executar(0)["arquivos_identicos"], 0)
 
+    def test_relatorio_em_ingles(self):
+        (self.origem / "praia.jpg").touch()
+        (self.origem / "tipo").mkdir()
+        (self.copia / "tipo").touch()
+        processo = subprocess.run(
+            [sys.executable, str(SCRIPT), self.origem, self.copia, "--lang", "en"],
+            capture_output=True,
+        )
+        self.assertEqual(processo.returncode, 1)
+        self.assertIn(b'MISSING  "praia.jpg"  (missing from the copy)', processo.stdout)
+        self.assertIn(b'TYPE MISMATCH  "tipo"  (directory in the source, file in the copy)', processo.stdout)
+        self.assertIn(b"Differences found. Identical files: 0.", processo.stdout)
+
+    def test_idioma_preserva_json(self):
+        (self.copia / "extra").touch()
+        comando = [sys.executable, str(SCRIPT), self.origem, self.copia, "--json"]
+        pt = subprocess.run(comando, capture_output=True)
+        en = subprocess.run([*comando, "--lang=en"], capture_output=True)
+        self.assertEqual((pt.returncode, en.returncode), (1, 1))
+        self.assertEqual(pt.stdout, en.stdout)
+
+    def test_ajuda_em_ingles(self):
+        ajuda = subprocess.run(
+            [sys.executable, str(SCRIPT), "--help", "--lang", "en"],
+            capture_output=True, check=True,
+        )
+        self.assertIn(b"directory containing the original files", ajuda.stdout)
+
     def test_iguais_em_varios_blocos(self):
         for raiz in (self.origem, self.copia):
             (raiz / "férias").mkdir()
